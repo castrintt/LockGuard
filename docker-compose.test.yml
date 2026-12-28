@@ -1,0 +1,23 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lockguard_pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lockguard
+      POSTGRES_PASSWORD: "[REDACTED]"
+      POSTGRES_DB: lockguard_test_ephemeral
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./tests/fixtures:/tmp/lockguard_fixtures
+    command: >
+      postgres -c fsync=off -c synchronous_commit=off
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lockguard -d lockguard_test_ephemeral"]
+    # Ephemeral database per test suite:
+    #   CREATE DATABASE lockguard_test_<uuid>;
+    #   DROP DATABASE lockguard_test_<uuid>;
+    #   Each integration suite runs in its own temporary schema.
