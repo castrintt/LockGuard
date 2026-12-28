@@ -34,6 +34,9 @@ Thumbs.db
 .tmp/
 .tmp/*
 
+# Maestri local state
+.maestri/
+
 # Local config overrides (explicitly listed config files are kept)
 !package.json
 !tsconfig.json
