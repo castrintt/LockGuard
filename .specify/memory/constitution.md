@@ -29,6 +29,32 @@ Esta constituição define os princípios inegociáveis de arquitetura, qualidad
 
 ## 5. Testes e Gate de CI
 - **Unit tests (Vitest / AST)**: cobertura obrigatória das 5 regras MVP e casos de regressão (comentários, strings literais, `BEGIN/COMMIT`, `DO`/`EXECUTE`).
-- **Integration tests (`pg_locks`)**: exclusivamente via Docker **PostgreSQL 16** efêmero (`fsync=off`, `synchronous_commit=off`, bind em `127.0.0.1`), cada teste isolado em schema temporário.
+- **Property-based tests (fast-check)**: fast-check property-based tests over random workloads; cenários de timeline calculados à mão validam timestamps de stalls, lag peaks e cancellations.
 - **Fixtures sintéticas** versionadas em `tests/fixtures/`, sem dados reais nem PII.
 - Upgrades intencionais de `libpg-query` atualizam apenas os fixtures afetados.
+
+## 6. Escala e Metas de Desempenho
+- Simular 50.000+ transações concorrentes (~150.000+ eventos discretos) em 50+ tabelas ao longo de 1 hora simulada em < 500ms em um único thread Node.js.
+- Estruturas de dados obrigatórias: fila de eventos min-heap binária O(log E), verificação de conflito de máscara de 8 modos O(1), e evicção de estado de transações concluídas/replicadas para memória estritamente limitada.
+
+## 7. Divisão de Sessões e Provas (Proof Gates)
+1. Parser (libpg-query) e AST fixtures
+2. Primary lock manager e discrete-event kernel (min-heap + deterministic clock)
+3. Physical Standby WAL replay e modelo de cancellation
+4. Generators de workload sintético e verificação de bounds
+5. Regras de migração backed by simulator
+6. Rewrite planner (expand-and-contract) e CLI / JSON / SARIF output
+
+## 8. Contratos de Severidade e Exit Codes
+- Severidades: `SAFE` | `WARNING` | `BLOCKING`.
+- Exit codes:
+  - `0`: nenhum finding, apenas `SAFE`/`INFO`, ou `WARNING` sem `--strict`.
+  - `1`: `WARNING` com `--strict`, OU erro de execução/sintaxe SQL.
+  - `2`: qualquer `BLOCKING` (sempre prevalece).
+
+## 9. Zero Runtime Dependencies
+- Zero secrets, zero PII em `tests/fixtures/`.
+- Isolamento total entre camadas `parser`, `rules`, `cli` e `tests`.
+
+## 10. CI — Sem Docker
+- Testes de integração são executados localmente (property-based fast-check), sem container PG. Upgrades intencionais de `libpg-query` atualizam apenas os fixtures afetados.

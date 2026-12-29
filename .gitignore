@@ -41,10 +41,7 @@ Thumbs.db
 !package.json
 !tsconfig.json
 !vitest.config.ts
-!docker-compose.test.yml
-!docker-compose.yml
 !eslint.config.mjs
 !.eslintrc.cjs
 !src/
 !tests/
-!fixtures/

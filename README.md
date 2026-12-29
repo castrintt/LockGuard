@@ -7,8 +7,10 @@ Analisador estático de migrations SQL para PostgreSQL (14, 15 e 16) focado em d
 ## Arquitetura Planejada
 - `src/parser/` — Integração com parser oficial PostgreSQL (`libpg-query` / `@pgsql/parser`).
 - `src/rules/` — Rule Engine 100% estático (AST apenas, zero conexões ao DB ao vivo).
-- `src/cli/` — Interface de linha de comando (`lockguard analyze`), tabela e `--json`, exit codes `0`/`1`/`2` (`--strict`).
-- `tests/` — Testes unitários AST (Vitest) e integração `pg_locks` em Docker PG 16 efêmero.
+- `src/kernel/` — Simulador determinístico de eventos bloqueio (Primary Lock Manager + Physical Standby WAL replay).
+- `src/planner/` — Planejador de rewrite expand-and-contract com validação em laço fechado no simulador.
+- `src/cli/` — Interface de linha de comando (`lockguard analyze`), tabela, `--json`, `--strict` e saída SARIF, exit codes `0`/`1`/`2`.
+- `tests/` — Testes unitários AST (Vitest), testes de propriedade fast-check e cenários de timeline calculados à mão.
 
 ## Documentação SDD
 - [Constituição](.specify/memory/constitution.md)
@@ -26,4 +28,4 @@ npm test            # vitest run
 
 ## Milestones
 1. **Skeleton & SDD** — Estrutura vazia, toolchain strict e especificações fechadas.
-2. **Core (`001-core-lock-analyzer`)** — T1 a T6 (parser, Rule Engine, 5 regras MVP + 2 dedicadas, CLI, testes unitários + `pg_locks`).
+2. **Core (`001-core-lock-analyzer`)** — T1 a T6 (parser, Rule Engine, 5 regras MVP + 2 dedicadas, simulador determinístico, planejador expand-and-contract, CLI, testes unitários + propriedade-based).

@@ -3,11 +3,11 @@
 Checklist atômico das tarefas T1–T6 (todas pendentes, prontas para execução após aprovação do SDD):
 
 - [ ] **T1 — Repo scaffolding & strict toolchain**
-  - Allowed Paths: `package.json`, `tsconfig.json`, `vitest.config.ts`, `.eslintrc.cjs`, `docker-compose.test.yml`
+  - Allowed Paths: `package.json`, `tsconfig.json`, `vitest.config.ts`, `.eslintrc.cjs`
   - Nota: `strict: true` + `noImplicitAny: true` no `tsconfig.json` (sem flag inválida `noAny`) e `@typescript-eslint/no-explicit-any: "error"` no ESLint.
 - [ ] **T2 — Parser module (`libpg-query` / `@pgsql/parser` integration)**
   - Allowed Paths: `src/parser/**`
-  - Contrato: `parseSql(sql: string): ParseResult`, multi-statement nativo, zero regex, comentários/strings protegidos pelo lexer (`A_Const`), alvo PG 14/15/16.
+  - Contrato: `parseSql(sql: string): ParseResult`, multi-statement nativo, zero regex, comentários/strings protegidas pelo lexer (`A_Const`), alvo PG 14/15/16.
 - [ ] **T3 — Rule Engine core (`Finding` model, severity, exit codes)**
   - Allowed Paths: `src/rules/core.ts`
   - Contrato: `evaluate(ast: AstNode[]): Finding[]`, severidades `SAFE` | `WARNING` | `BLOCKING`, exit codes `0`/`1`/`2` com `--strict`, checagem estática de `lock_timeout` (default PG `0`, limite default `5000ms`).
@@ -17,6 +17,6 @@ Checklist atômico das tarefas T1–T6 (todas pendentes, prontas para execução
 - [ ] **T5 — CLI module (ingestion, output, exit codes)**
   - Allowed Paths: `src/cli/**`, `bin/`
   - Contrato: `lockguard analyze <caminho.sql> [...]`, tabela padrão, `--json`, `--strict`, exit codes `0`/`1`/`2`.
-- [ ] **T6 — Testes unitários (AST) + harness de integração `pg_locks` (Docker PG 16)**
-  - Allowed Paths: `tests/fixtures/**`, `tests/unit/**`, `tests/integration/**`, `docker-compose.test.yml`
-  - Contrato: fixtures sintéticas versionadas, cobertura das 5 regras MVP, asserts `SELECT * FROM pg_locks` em container PG 16 efêmero (`fsync=off`, `synchronous_commit=off`, `127.0.0.1`).
+- [ ] **T6 — Testes unitários (AST) + property-based tests**
+  - Allowed Paths: `tests/fixtures/**`, `tests/unit/**`
+  - Contrato: fixtures sintéticas versionadas, cobertura das 5 regras MVP, testes fast-check sobre workloads aleatórios; cenários de timeline calculados à mão validam timestamps de stalls, lag peaks e cancellations.
